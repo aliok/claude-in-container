@@ -9,9 +9,13 @@ This project provides a Docker-based environment for running the Claude Code CLI
 ## Prerequisites
 
 - Docker installed on your system
-- An Anthropic API key (get one at https://console.anthropic.com/)
+- **One of the following authentication methods:**
+  - **Standard API**: An Anthropic API key (get one at https://console.anthropic.com/)
+  - **Google Vertex AI**: gcloud CLI configured and authenticated with `gcloud auth application-default login`
 
 ## Quick Start
+
+### Option A: Standard Anthropic API
 
 1. **Clone this repository**
 
@@ -29,13 +33,40 @@ cp .env.example .env
 # Edit .env and replace 'your_api_key_here' with your actual API key
 ```
 
-3. **Build the Docker image**
+### Option B: Google Vertex AI
+
+1. **Clone this repository**
+
+```bash
+git clone <repository-url>
+cd claude-in-container
+```
+
+2. **Set up Vertex AI configuration**
+
+```bash
+cp .env.example .env
+# Edit .env and configure Vertex AI settings:
+# CLAUDE_CODE_USE_VERTEX=true
+# CLOUD_ML_REGION=us-east5  # or your preferred region
+# ANTHROPIC_VERTEX_PROJECT_ID=your-gcp-project-id
+```
+
+3. **Authenticate with gcloud**
+
+```bash
+gcloud auth application-default login
+```
+
+### Build and Run (Both Options)
+
+**Build the Docker image**
 
 ```bash
 ./build.sh
 ```
 
-4. **Run Claude Code CLI**
+**Run Claude Code CLI**
 
 ```bash
 # Run with current directory as project
@@ -106,17 +137,20 @@ cd ~/projects/my-app
 
 1. **Isolated Environment**: The container runs Claude Code CLI in a completely isolated environment
 2. **Volume Mounting**: Your project directory is mounted at `/workspace` inside the container
-3. **API Authentication**: Your Anthropic API key is passed securely via environment variables
+3. **Authentication**:
+   - **Standard API**: Your Anthropic API key is passed securely via environment variables
+   - **Vertex AI**: Your gcloud credentials are mounted read-only from `~/.config/gcloud` and Vertex AI configuration is passed via environment variables
 4. **Persistent Config**: Claude's configuration is stored in a Docker volume (`claude-config`) that persists between runs
-5. **File Permissions**: The container runs as a non-root user with UID/GID matching your host user to avoid permission issues
+5. **File Permissions**: The container runs as a non-root user to avoid permission issues
 
 ## Security Considerations
 
 ### API Key Security
 
 - Never commit your `.env` file to version control (it's already in `.gitignore`)
-- Your API key is passed to the container at runtime, not baked into the image
-- The API key is only accessible within the container
+- **Standard API**: Your API key is passed to the container at runtime, not baked into the image
+- **Vertex AI**: Your gcloud credentials are mounted read-only and never copied into the container
+- Credentials are only accessible within the container
 
 ### Container Isolation
 
@@ -170,6 +204,35 @@ Make sure Docker is running:
 # Linux
 sudo systemctl start docker
 ```
+
+### Vertex AI: "gcloud config not found"
+
+If you see this warning when using Vertex AI, you need to authenticate with gcloud:
+
+```bash
+gcloud auth application-default login
+```
+
+This creates the necessary credentials at `~/.config/gcloud` which will be mounted into the container.
+
+### Vertex AI: Authentication Errors
+
+If you get authentication errors with Vertex AI:
+
+1. Verify your gcloud authentication:
+```bash
+gcloud auth application-default print-access-token
+```
+
+2. Ensure you have the correct permissions in your GCP project:
+```bash
+gcloud projects get-iam-policy $ANTHROPIC_VERTEX_PROJECT_ID
+```
+
+3. Verify your `.env` file has the correct values:
+   - `CLAUDE_CODE_USE_VERTEX=true`
+   - `CLOUD_ML_REGION` matches your GCP region (e.g., `us-east5`)
+   - `ANTHROPIC_VERTEX_PROJECT_ID` matches your GCP project ID
 
 ## Configuration
 
