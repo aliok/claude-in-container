@@ -139,7 +139,7 @@ cd ~/projects/my-app
 2. **Volume Mounting**: Your project directory is mounted at `/workspace` inside the container
 3. **Authentication**:
    - **Standard API**: Your Anthropic API key is passed securely via environment variables
-   - **Vertex AI**: Your gcloud credentials are mounted read-only from `~/.config/gcloud` and Vertex AI configuration is passed via environment variables
+   - **Vertex AI**: Your gcloud credentials file (`application_default_credentials.json`) is mounted read-only and Vertex AI configuration is passed via environment variables
 4. **Persistent Config**: Claude's configuration is stored in a Docker volume (`claude-config`) that persists between runs
 5. **File Permissions**: The container runs as a non-root user to avoid permission issues
 
@@ -205,7 +205,7 @@ Make sure Docker is running:
 sudo systemctl start docker
 ```
 
-### Vertex AI: "gcloud config not found"
+### Vertex AI: "gcloud credentials not found"
 
 If you see this warning when using Vertex AI, you need to authenticate with gcloud:
 
@@ -213,7 +213,7 @@ If you see this warning when using Vertex AI, you need to authenticate with gclo
 gcloud auth application-default login
 ```
 
-This creates the necessary credentials at `~/.config/gcloud` which will be mounted into the container.
+This creates the credentials file at `~/.config/gcloud/application_default_credentials.json` which will be mounted into the container.
 
 ### Vertex AI: Authentication Errors
 

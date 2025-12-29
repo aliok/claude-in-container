@@ -24,8 +24,9 @@ echo "Opening shell in Claude Code CLI container..."
 echo "Project path: $PROJECT_PATH"
 echo "User ID: $USER_ID:$GROUP_ID"
 
-# Determine gcloud config path
-GCLOUD_CONFIG_PATH="${HOME}/.config/gcloud"
+# Determine gcloud credentials file path
+GCLOUD_CREDS_FILE="${HOME}/.config/gcloud/application_default_credentials.json"
+CONTAINER_CREDS_PATH="/tmp/gcloud-creds.json"
 
 # Build docker run command
 DOCKER_CMD="docker run -it --rm \
@@ -43,10 +44,11 @@ if [ "$CLAUDE_CODE_USE_VERTEX" = "true" ] || [ "$CLAUDE_CODE_USE_VERTEX" = "1" ]
     -e CLOUD_ML_REGION=\"$CLOUD_ML_REGION\" \
     -e ANTHROPIC_VERTEX_PROJECT_ID=\"$ANTHROPIC_VERTEX_PROJECT_ID\""
 
-    # Mount gcloud config if it exists
-    if [ -d "$GCLOUD_CONFIG_PATH" ]; then
+    # Mount gcloud credentials if the file exists
+    if [ -f "$GCLOUD_CREDS_FILE" ]; then
         DOCKER_CMD="$DOCKER_CMD \
-    -v \"$GCLOUD_CONFIG_PATH:/home/claude/.config/gcloud:ro\""
+    -e GOOGLE_APPLICATION_CREDENTIALS=\"$CONTAINER_CREDS_PATH\" \
+    -v \"$GCLOUD_CREDS_FILE:$CONTAINER_CREDS_PATH:ro\""
     fi
 else
     # Standard Anthropic API
