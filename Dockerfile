@@ -11,8 +11,9 @@ RUN apk add --no-cache \
 RUN npm install -g @anthropic-ai/claude-code
 
 # Create a non-root user with sudo capabilities
-RUN addgroup -g 1000 claude && \
-    adduser -D -u 1000 -G claude claude && \
+# Note: We don't specify GID as 1000 might be in use in the base image
+RUN addgroup claude && \
+    adduser -D -G claude claude && \
     echo "claude ALL=(ALL) NOPASSWD: ALL" >> /etc/sudoers
 
 # Create workspace directory for mounted projects
